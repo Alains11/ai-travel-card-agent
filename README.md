@@ -51,3 +51,11 @@ python3 main.py
 - `main.py`: The analysis agent that interacts with the LLM.
 - `updater.py`: The data pipeline that searches and scrapes the web.
 - `cards.json`: Local database of extracted card offers.
+
+## Development
+
+```sh
+pip install pytest
+python -m pytest tests/ -q
+pre-commit install  # optional: run hooks on commit
+```
