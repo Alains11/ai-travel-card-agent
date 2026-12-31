@@ -30,8 +30,12 @@ except ImportError:
 print(f"Search backend package in use: {_ACTIVE_SEARCH_PACKAGE}")
 print("updater.py version: v7-catchup-if-stale")
 
-# Ollama model tag - confirmed working: gemma4:31b-cloud (Ollama 0.33.3)
-OLLAMA_MODEL = "gemma4:31b-cloud"
+# Ollama model tag - confirmed working: gemma4:31b-cloud (Ollama 0.33.3).
+# Registry-driven when LOOP_REGISTRY_URL / LOOP_REGISTRY_FILE is set
+# (gate-passed/promoted models only); falls back to the default otherwise.
+from model_registry import select_model
+
+OLLAMA_MODEL = select_model()
 
 # DDG scraping is inherently rate-limited/bot-detected. These knobs make it
 # more resilient but can't eliminate the risk - if it's blocking your IP

@@ -61,7 +61,11 @@ LEGS = [
 
 CARDS_FILE = Path(__file__).parent / "cards.json"
 TRIP_PRICES_FILE = Path(__file__).parent / "trip_prices.json"
-OLLAMA_MODEL = "gemma4:31b-cloud"
+# Registry-driven when LOOP_REGISTRY_URL / LOOP_REGISTRY_FILE is set
+# (gate-passed/promoted models only); falls back to gemma4:31b-cloud.
+from model_registry import select_model
+
+OLLAMA_MODEL = select_model()
 
 MAX_SEARCH_RETRIES = 4
 BASE_BACKOFF_SECONDS = 5
