@@ -1,5 +1,6 @@
 import json
 import datetime
+import os
 import random
 import schedule
 import sys
@@ -91,7 +92,7 @@ def fetch_latest_card_data():
                 print("No results found for any query (see rate-limit messages above if any).")
                 return []
 
-            print("Scraping pages and extracting data via LLM...")
+            print(f"Scraping pages and extracting data via LLM...")
             for r in search_results:
                 url = r["href"]
                 print(f"Scraping: {url}")
