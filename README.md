@@ -51,6 +51,20 @@ python3 main.py
 - `main.py`: The analysis agent that interacts with the LLM.
 - `updater.py`: The data pipeline that searches and scrapes the web.
 - `cards.json`: Local database of extracted card offers.
+- `loop_trace.py`: Loop trace contract (JSONL events, pillar `operate`).
+- `model_registry.py`: Registry-driven model selection.
+
+## 🔁 Loop integration
+- **Model selection**: set `LOOP_REGISTRY_URL` (active model fetched from
+  `GET {url}/api/registry/active`) or `LOOP_REGISTRY_FILE` (JSON file, same
+  shapes) to drive the Ollama model from the suite registry. Only
+  gate-passed/promoted models are selected; anything else falls back to
+  `gemma4:31b-cloud`. An explicit `--model` on `main.py` wins over both.
+  Accepted payload shapes are documented in `model_registry.py`.
+- **Traces**: `main.py` emits action traces (`agent.run.started`,
+  `agent.flight_search.completed`, `agent.cards.loaded`,
+  `agent.analysis.completed`/`failed`, `agent.run.completed`) as JSONL to
+  `LOOP_TRACE_PATH`, defaulting to `traces.jsonl`. Tracing never breaks a run.
 
 ## Development
 

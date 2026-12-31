@@ -4,6 +4,8 @@ from pathlib import Path
 from datetime import datetime
 import ollama
 from flight_search import search_flights
+from loop_trace import safe_emit
+from model_registry import DEFAULT_MODEL, resolve_model
 import argparse
 
 print("main.py version: v3-duffel-integrated")
@@ -53,9 +55,20 @@ def load_card_data() -> tuple[str, str, str | None]:
 
     return json.dumps(data, indent=2), source, timestamp
 
-def run_agent(model_name: str = "gemma4:31b-cloud", debug: bool = True, origin: str = "JFK", destination: str = "LHR", date: str = "2026-12-01"):
-    """Sends credit card data and real-time flight prices to local Gemma model for valuation analysis."""
-    
+def run_agent(model_name: str | None = None, debug: bool = True, origin: str = "JFK", destination: str = "LHR", date: str = "2026-12-01"):
+    """Sends credit card data and real-time flight prices to local Gemma model for valuation analysis.
+
+    model_name=None selects via the Loop model registry (LOOP_REGISTRY_URL /
+    LOOP_REGISTRY_FILE, gate-passed/promoted only), falling back to
+    DEFAULT_MODEL. Action traces are emitted to LOOP_TRACE_PATH or
+    traces.jsonl; tracing never breaks the run.
+    """
+    model_name, model_source = resolve_model(model_name)
+    safe_emit("agent.run.started", {
+        "model": model_name, "model_source": model_source,
+        "origin": origin, "destination": destination, "date": date,
+    })
+
     output = []
     output.append("--- Travel Destination Analysis ---")
 
@@ -67,6 +80,12 @@ def run_agent(model_name: str = "gemma4:31b-cloud", debug: bool = True, origin: 
     else:
         flight_context = "Real-time flight pricing is currently unavailable."
     output.append(flight_context)
+    safe_emit("agent.flight_search.completed", {
+        "origin": origin, "destination": destination, "date": date,
+        "found": bool(flight_info),
+        **({"price": flight_info["price"], "currency": flight_info["currency"]}
+           if flight_info else {}),
+    })
 
     # 2. Load Card Data
     card_data, source, timestamp = load_card_data()
@@ -94,7 +113,15 @@ def run_agent(model_name: str = "gemma4:31b-cloud", debug: bool = True, origin: 
         output.append("Data last fetched: unknown (seed data has no timestamp - this is NOT live data)")
     output.append("")
 
+    safe_emit("agent.cards.loaded", {
+        "source": source, "cards": len(parsed),
+        "excluded_business": excluded,
+    })
+
     if not parsed:
+        safe_emit("agent.run.completed",
+                  {"outcome": "no_personal_cards", "model": model_name},
+                  severity="warning")
         return "Error: no personal (non-business) cards remain after filtering."
 
     if debug:
@@ -143,8 +170,17 @@ def run_agent(model_name: str = "gemma4:31b-cloud", debug: bool = True, origin: 
         
         output.append("=== TOP TRAVEL CREDIT CARDS FOR YOUR TRIP ===\n")
         output.append(response['message']['content'])
+        safe_emit("agent.analysis.completed",
+                  {"model": model_name, "cards": len(parsed)})
+        safe_emit("agent.run.completed",
+                  {"outcome": "ok", "model": model_name})
         return "\n".join(output)
     except Exception as e:
+        safe_emit("agent.analysis.failed",
+                  {"model": model_name, "error": str(e)}, severity="error")
+        safe_emit("agent.run.completed",
+                  {"outcome": "ollama_error", "model": model_name},
+                  severity="error")
         return f"Error calling Ollama: {str(e)}"
 
     except Exception as e:
@@ -156,7 +192,10 @@ if __name__ == "__main__":
     parser.add_argument("--origin", type=str, help="Origin airport code")
     parser.add_argument("--destination", type=str, help="Destination airport code")
     parser.add_argument("--date", type=str, help="Departure date (YYYY-MM-DD)")
-    parser.add_argument("--model", type=str, default="gemma4:31b-cloud", help="Ollama model name")
+    parser.add_argument("--model", type=str, default=None,
+                        help=f"Ollama model name (default: registry-selected "
+                             f"via LOOP_REGISTRY_URL/LOOP_REGISTRY_FILE, "
+                             f"else {DEFAULT_MODEL})")
     parser.add_argument("--debug", action="store_true", help="Enable debug mode")
 
     args = parser.parse_args()

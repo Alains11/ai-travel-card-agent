@@ -10,6 +10,7 @@ env/
 # Local Data
 cards.json
 card.json
+traces.jsonl
 
 # OS
 .DS_Store
