@@ -12,7 +12,7 @@ An automated agent that fetches the latest travel credit card offers from the we
 ### Prerequisites
 - [Ollama](https://ollama.ai/) installed and running.
 - Model `gemma4:31b-cloud` pulled: `ollama pull gemma4:31b-cloud`
-- Python 3.10+
+- Python 3.12+
 
 ### Installation
 1. Clone the repository:

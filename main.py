@@ -31,7 +31,7 @@ def load_card_data() -> tuple[str, str, str | None]:
     timestamp = None
 
     if CARDS_FILE.exists():
-        with open(CARDS_FILE, "r", encoding="utf-8") as f:
+        with open(CARDS_FILE, encoding="utf-8") as f:
             raw = json.load(f)
         if isinstance(raw, dict) and "cards" in raw:
             data = raw["cards"]
@@ -43,7 +43,7 @@ def load_card_data() -> tuple[str, str, str | None]:
 
     if not data and SEED_FILE.exists():
         print(f"'{CARDS_FILE.name}' has no cards yet - using seed data from '{SEED_FILE.name}'.")
-        with open(SEED_FILE, "r", encoding="utf-8") as f:
+        with open(SEED_FILE, encoding="utf-8") as f:
             data = json.load(f)
         source = f"{SEED_FILE.name} (static seed data - NOT live)"
         timestamp = None

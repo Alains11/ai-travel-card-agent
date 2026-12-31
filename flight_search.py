@@ -1,5 +1,4 @@
 import requests
-from bs4 import BeautifulSoup
 import urllib.parse
 
 def search_flights(origin, destination, departure_date):

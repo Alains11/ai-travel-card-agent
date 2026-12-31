@@ -17,7 +17,7 @@ from the LOOP_TRACE_PATH environment variable, defaulting to "traces.jsonl".
 import json
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 REPO = "ai-travel-card-agent"
@@ -32,7 +32,7 @@ DEFAULT_TRACE_PATH = "traces.jsonl"
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def validate_trace(obj) -> dict:
