@@ -31,15 +31,8 @@ from pathlib import Path
 import ollama
 import trafilatura
 
-try:
-    from ddgs import DDGS
-    from ddgs.exceptions import DDGSException, RatelimitException
-except ImportError:
-    from duckduckgo_search import DDGS
-    from duckduckgo_search.exceptions import (
-        DuckDuckGoSearchException as DDGSException,
-        RatelimitException,
-    )
+from ddgs import DDGS
+from ddgs.exceptions import DDGSException, RatelimitException
 
 print("trip_planner.py version: v3-wider-search")
 
@@ -176,7 +169,7 @@ def save_snapshot(snapshot):
     history = {"trip": {"start": str(TRIP_START), "end": str(TRIP_END),
                          "home_airport": HOME_AIRPORT}, "snapshots": []}
     if TRIP_PRICES_FILE.exists():
-        with open(TRIP_PRICES_FILE, "r", encoding="utf-8") as f:
+        with open(TRIP_PRICES_FILE, encoding="utf-8") as f:
             history = json.load(f)
 
     history["snapshots"].append({
@@ -205,7 +198,7 @@ def card_timing_recommendation():
         print("No cards.json found - run updater.py first.")
         return
 
-    with open(CARDS_FILE, "r", encoding="utf-8") as f:
+    with open(CARDS_FILE, encoding="utf-8") as f:
         raw = json.load(f)
     all_cards = raw.get("cards", [])
     if not all_cards:

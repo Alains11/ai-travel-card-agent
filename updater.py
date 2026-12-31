@@ -1,6 +1,5 @@
 import json
 import datetime
-import os
 import random
 import schedule
 import sys
@@ -13,19 +12,10 @@ from pathlib import Path
 # current working directory (which changes depending on how/where you run it).
 CARDS_FILE = Path(__file__).parent / "cards.json"
 
-# duckduckgo_search was renamed to `ddgs` - prefer the new package name,
-# fall back to the old one if that's what's installed.
-try:
-    from ddgs import DDGS
-    from ddgs.exceptions import DDGSException, RatelimitException
-    _ACTIVE_SEARCH_PACKAGE = "ddgs"
-except ImportError:
-    from duckduckgo_search import DDGS
-    from duckduckgo_search.exceptions import (
-        DuckDuckGoSearchException as DDGSException,
-        RatelimitException,
-    )
-    _ACTIVE_SEARCH_PACKAGE = "duckduckgo_search (deprecated - run: pip install ddgs)"
+from ddgs import DDGS
+from ddgs.exceptions import DDGSException, RatelimitException
+
+_ACTIVE_SEARCH_PACKAGE = "ddgs"
 
 print(f"Search backend package in use: {_ACTIVE_SEARCH_PACKAGE}")
 print("updater.py version: v7-catchup-if-stale")
@@ -101,7 +91,7 @@ def fetch_latest_card_data():
                 print("No results found for any query (see rate-limit messages above if any).")
                 return []
 
-            print(f"Scraping pages and extracting data via LLM...")
+            print("Scraping pages and extracting data via LLM...")
             for r in search_results:
                 url = r["href"]
                 print(f"Scraping: {url}")
@@ -194,7 +184,7 @@ def _data_is_stale() -> bool:
     if not CARDS_FILE.exists():
         return True
     try:
-        with open(CARDS_FILE, "r", encoding="utf-8") as f:
+        with open(CARDS_FILE, encoding="utf-8") as f:
             raw = json.load(f)
         timestamp = raw.get("metadata", {}).get("last_run_timestamp")
         if not timestamp:

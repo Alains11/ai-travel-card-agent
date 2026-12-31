@@ -1,0 +1,3 @@
+# Runtime + dev dependencies are declared in pyproject.toml.
+# This shim keeps `pip install -r requirements.txt` working.
+-e .[dev]
